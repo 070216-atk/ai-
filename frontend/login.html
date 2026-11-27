@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 苏格拉底追问式复习助手</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --bg-secondary: #16162a;
+    --bg-tertiary: #1e1e36;
+    --border: #2a2a4a;
+    --text: #e4e4f0;
+    --text-muted: #8b8ba0;
+    --accent: #6c5ce7;
+    --accent-hover: #7f72ea;
+    --success: #00b894;
+    --danger: #e17055;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #1a3a5a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.38);
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 16px;
+    padding: 40px 36px;
+    width: 400px;
+    box-shadow:
+      0 16px 48px rgba(30, 80, 120, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    color: #1a3a5a;
+  }
+  .logo h1 { color: #2a4a6a !important; -webkit-text-fill-color: #2a4a6a !important; }
+  .logo p, .hint, .form-group label { color: #4a6a8a !important; }
+  .logo { text-align: center; margin-bottom: 24px; }
+  .logo h1 {
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), #a29bfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .form-group input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(100, 140, 170, 0.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #1a3a5a;
+    font-size: 14px;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: #5fa0c4;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .msg {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .msg.error { background: rgba(225, 112, 85, 0.15); color: var(--danger); border: 1px solid rgba(225, 112, 85, 0.3); display: block; }
+  .msg.success { background: rgba(0, 184, 148, 0.15); color: var(--success); border: 1px solid rgba(0, 184, 148, 0.3); display: block; }
+
+  .hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 20px; }
+  .hidden { display: none !important; }
+
+  /* ===== 水波背景 ===== */
+  #waterCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="waterCanvas"></canvas>
+
+<div class="card">
+  <div class="logo">
+    <h1>苏格拉底追问助手</h1>
+    <p>不是直接给答案 · 追问你的盲区</p>
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('login')">登录</div>
+    <div class="tab" onclick="switchTab('register')">注册</div>
+  </div>
+
+  <!-- 登录表单 -->
+  <form id="loginForm" onsubmit="handleLogin(event)">
+    <div class="form-group">
+      <label>用户名</label>
+      <input id="loginUsername" type="text" required autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>密码</label>
+      <input id="loginPassword" type="password" required autocomplete="current-password">
+    </div>
+    <button class="btn" id="loginBtn" type="submit">登录</button>
+  </form>
+
+  <!-- 注册表单 -->
+  <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+    <div class="form-group">
+      <label>用户名（3-50 字符）</label>
+      <input id="regUsername" type="text" required minlength="3" maxlength="50">
+    </div>
+    <div class="form-group">
+      <label>邮箱</label>
+      <input id="regEmail" type="email" required>
+    </div>
+    <div class="form-group">
+      <label>密码（至少 6 位）</label>
+      <input id="regPassword" type="password" required minlength="6">
+    </div>
+    <div class="form-group">
+      <label>昵称（可选）</label>
+      <input id="regNickname" type="text" maxlength="50" placeholder="默认和用户名一样">
+    </div>
+    <button class="btn" id="regBtn" type="submit">注册</button>
+  </form>
+
+  <div class="hint">首次使用请先注册一个账号</div>
+</div>
+
+<script>
+const API = window.location.origin;
+
+// 已有 token 直接跳主页
+const existing = localStorage.getItem("token");
+if (existing) {
+  fetch(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${existing}` } })
+    .then(r => { if (r.ok) window.location.href = "/"; })
+    .catch(() => localStorage.removeItem("token"));
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  event.target.classList.add("active");
+  document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+  document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+  document.getElementById("msg").className = "msg";
+  document.getElementById("msg").textContent = "";
+}
+
+function showMsg(type, text) {
+  const el = document.getElementById("msg");
+  el.className = `msg ${type}`;
+  el.textContent = text;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const btn = document.getElementById("loginBtn");
+
+  btn.disabled = true;
+  btn.textContent = "登录中...";
+  showMsg("", "");
+
+  try {
+    const res = await fetch(`${API}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "登录失败");
+
+    localStorage.setItem("token", data.access_token);
+    localStorage.setItem("username", data.username);
+    localStorage.setItem("user_id", data.user_id);
+    window.location.href = "/";
+  } catch (err) {
+    showMsg("error", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "登录";
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const btn = document.getElementById("regBtn");
+  btn.disabled = true;
+  btn.textContent = "注册中...";
+  showMsg("", "");
+
+  const payload = {
+    username: document.getElementById("regUsername").value.trim(),
+    email: document.getElementById("regEmail").value.trim(),
+    password: document.getElementById("regPassword").value,
+    nickname: document.getElementById("regNickname").value.trim() || null,
+  };
+
+  try {
+    const res = await fetch(`${API}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "注册失败");
+
+    localStorage.setItem("token", data.access_token);
+    localStorage.setItem("username", data.username);
+    localStorage.setItem("user_id", data.user_id);
+    window.location.href = "/";
+  } catch (err) {
+    showMsg("error", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "注册";
+  }
+}
+</script>
+
+<!-- ===== 真·水面模拟 ===== -->
+<script>
+(function(){
+  const canvas = document.getElementById("waterCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // 水面模拟用低分辨率 height map（200x150），再放大渲染
+  const COLS = 200, ROWS = 150;
+  let wScale, hScale;        // 每个 cell 对应屏幕像素
+  let W, H;                  // 画布像素
+
+  // 两个缓冲区：current 和 previous，用来做波传播
+  let bufA = new Float32Array(COLS * ROWS);
+  let bufB = new Float32Array(COLS * ROWS);
+  let current = bufA, previous = bufB;
+  const DAMP = 0.985;        // 阻尼（越接近 1 波传得越远）
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    wScale = W / COLS;
+    hScale = H / ROWS;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  // === 波传播：邻域平均算法 ===
+  // new[x][y] = (prev[x-1]+prev[x+1]+prev[y-1]+prev[y+1])/2 - current[x][y]
+  function propagate() {
+    let tmp = current;
+    current = previous;
+    previous = tmp;
+    for (let y = 1; y < ROWS - 1; y++) {
+      const rowOff = y * COLS;
+      for (let x = 1; x < COLS - 1; x++) {
+        const i = rowOff + x;
+        current[i] = (
+          previous[i - 1] + previous[i + 1] +
+          previous[i - COLS] + previous[i + COLS]
+        ) / 2 - current[i];
+        current[i] *= DAMP;
+      }
+    }
+  }
+
+  // === 鼠标扰动 ===
+  let mouseX = -999, mouseY = -999, lastDisturb = 0;
+  function disturb(cx, cy, strength, radius) {
+    const px = cx / wScale, py = cy / hScale;
+    const r2 = radius * radius;
+    const rcx = Math.max(0, Math.min(COLS - 1, Math.round(px)));
+    const rcy = Math.max(0, Math.min(ROWS - 1, Math.round(py)));
+    for (let y = Math.max(1, rcy - radius); y <= Math.min(ROWS - 2, rcy + radius); y++) {
+      const rowOff = y * COLS;
+      for (let x = Math.max(1, rcx - radius); x <= Math.min(COLS - 2, rcx + radius); x++) {
+        const dx = x - px, dy = y - py;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < r2) {
+          const falloff = 1 - Math.sqrt(d2) / radius;
+          current[rowOff + x] -= strength * falloff;
+        }
+      }
+    }
+  }
+
+  window.addEventListener("mousemove", e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    const now = performance.now();
+    if (now - lastDisturb > 20) {
+      disturb(mouseX, mouseY, 12, 10);
+      lastDisturb = now;
+    }
+  });
+  window.addEventListener("mousedown", e => {
+    disturb(e.clientX, e.clientY, 35, 22);
+    disturb(e.clientX + 20, e.clientY - 10, 22, 15);
+  });
+  window.addEventListener("mouseup", e => {
+    disturb(e.clientX - 15, e.clientY + 15, 18, 16);
+  });
+
+  // === 水面底部静态渐变（远景水色） ===
+  const bgCanvas = document.createElement("canvas");
+  bgCanvas.width = COLS; bgCanvas.height = ROWS;
+  const bgCtx = bgCanvas.getContext("2d");
+  // 用 height map 大小的渐变，后面直接覆盖
+  const bgGrad = bgCtx.createLinearGradient(0, 0, 0, ROWS);
+  bgGrad.addColorStop(0, "#a8d4e6");
+  bgGrad.addColorStop(0.5, "#7fb8d4");
+  bgGrad.addColorStop(1, "#5fa0c4");
+  bgCtx.fillStyle = bgGrad;
+  bgCtx.fillRect(0, 0, COLS, ROWS);
+
+  // 低分辨率渲染缓冲 + 放大到全屏
+  const lowCanvas = document.createElement("canvas");
+  lowCanvas.width = COLS; lowCanvas.height = ROWS;
+  const lowCtx = lowCanvas.getContext("2d");
+  let lowImageData = lowCtx.getImageData(0, 0, COLS, ROWS);
+
+  function render() {
+    const data = lowImageData.data;
+    for (let y = 0; y < ROWS; y++) {
+      const rowOff = y * COLS;
+      for (let x = 0; x < COLS; x++) {
+        const i = rowOff + x;
+        const h = current[i] || 0;
+        const hl = current[i - 1] || 0;
+        const hr = current[i + 1] || 0;
+        const hu = current[i - COLS] || 0;
+        const hd = current[i + COLS] || 0;
+        const nx = (hl - hr) * 0.05;
+        const ny = (hu - hd) * 0.05;
+        const light = Math.max(0, Math.min(1, 1 - (nx + ny) * 1.2));
+
+        let R = 120 + h * 0.8;
+        let G = 170 + h * 1.2;
+        let B = 200 + h * 1;
+        R = Math.min(255, R + light * 40);
+        G = Math.min(255, G + light * 45);
+        B = Math.min(255, B + light * 50);
+
+        const p = i * 4;
+        data[p] = R;
+        data[p + 1] = G;
+        data[p + 2] = B;
+        data[p + 3] = 255;
+      }
+    }
+    lowCtx.putImageData(lowImageData, 0, 0);
+
+    // 放大到全屏（用最近邻插值 → 清晰；或默认 → 柔和水色）
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(lowCanvas, 0, 0, W, H);
+  }
+
+  // === 小蓝鲸 ===
+  const whale = {
+    x: 0, y: 0,
+    tx: 0, ty: 0,
+    angle: 0,
+    speed: 0,
+    size: 42,
+    tailPhase: 0,
+    lastMouseTime: 0,     // 最后一次看到鼠标的时间
+    wanderTargetX: 0,     // 随机游的目标点
+    wanderTargetY: 0,
+  };
+  whale.x = W * 0.3; whale.y = H * 0.6; whale.tx = whale.x; whale.ty = whale.y;
+
+  function newWanderTarget() {
+    // 随机一个远离当前位置的点（别太近也别贴边）
+    const margin = whale.size * 2;
+    let tries = 0;
+    while (tries++ < 10) {
+      const tx = margin + Math.random() * (W - margin * 2);
+      const ty = margin + Math.random() * (H - margin * 2);
+      const d = Math.hypot(tx - whale.x, ty - whale.y);
+      if (d > 150) { whale.wanderTargetX = tx; whale.wanderTargetY = ty; return; }
+    }
+    whale.wanderTargetX = margin + Math.random() * (W - margin * 2);
+    whale.wanderTargetY = margin + Math.random() * (H - margin * 2);
+  }
+  newWanderTarget();
+  whale.lastMouseTime = performance.now();
+
+  // 记录鼠标最新位置 + 时间
+  let _moved = false;
+  window.addEventListener("mousemove", () => { whale.lastMouseTime = performance.now(); _moved = true; });
+
+  function drawWhale() {
+    const now = performance.now();
+    const mouseVisible = (now - whale.lastMouseTime) < 1500;  // 1.5s 内有移动 = 看得到
+
+    if (mouseVisible) {
+      // 朝鼠标游
+      whale.tx = mouseX;
+      whale.ty = mouseY;
+    } else {
+      // 看不到鼠标 → 随机游
+      const d = Math.hypot(whale.wanderTargetX - whale.x, whale.wanderTargetY - whale.y);
+      if (d < 5) newWanderTarget();  // 到点了，换下一个
+      whale.tx = whale.wanderTargetX;
+      whale.ty = whale.wanderTargetY;
+    }
+
+    // 平滑跟随 + 速度控制
+    const dx = whale.tx - whale.x;
+    const dy = whale.ty - whale.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    // 越接近鼠标越慢
+    const desiredSpeed = dist > 30 ? Math.min(dist * 0.04, 2.5) : 0;
+    whale.speed += (desiredSpeed - whale.speed) * 0.04;  // 平滑加速
+    whale.x += (dx / (dist || 1)) * whale.speed;
+    whale.y += (dy / (dist || 1)) * whale.speed;
+
+    // 朝向
+    const targetAngle = Math.atan2(dy, dx);
+    let da = targetAngle - whale.angle;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    whale.angle += da * 0.05;
+
+    // 尾巴摆动
+    whale.tailPhase += 0.12 + whale.speed * 0.03;
+
+    // 游动时在身后产生水痕（真实扰动）
+    if (whale.speed > 0.3) {
+      const wakeX = whale.x - Math.cos(whale.angle) * whale.size * 0.9;
+      const wakeY = whale.y - Math.sin(whale.angle) * whale.size * 0.9;
+      disturb(wakeX, wakeY, whale.speed * 3, 6);
+      // 尾巴尖的扰动
+      const tailX = wakeX - Math.cos(whale.angle + Math.PI / 2) * Math.sin(whale.tailPhase) * 8;
+      const tailY = wakeY - Math.sin(whale.angle + Math.PI / 2) * Math.sin(whale.tailPhase) * 8;
+      disturb(tailX, tailY, whale.speed * 1.5, 4);
+    }
+
+    // 画布边缘限制
+    const pad = whale.size;
+    whale.x = Math.max(pad, Math.min(W - pad, whale.x));
+    whale.y = Math.max(pad, Math.min(H - pad, whale.y));
+
+    // —— 绘制 ——
+    ctx.save();
+    ctx.translate(whale.x, whale.y);
+    ctx.rotate(whale.angle);
+
+    // 身体阴影（水下感）
+    ctx.fillStyle = "rgba(30, 80, 120, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(0, 4, whale.size * 1.1, whale.size * 0.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 身体（蓝鲸上半）
+    ctx.fillStyle = "#2b5f8a";
+    ctx.beginPath();
+    ctx.ellipse(0, -4, whale.size, whale.size * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 腹部（浅蓝）
+    ctx.fillStyle = "#6ea8c8";
+    ctx.beginPath();
+    ctx.ellipse(0, 4, whale.size * 0.9, whale.size * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 尾巴（摆动）
+    const tailSwing = Math.sin(whale.tailPhase) * 0.45;
+    ctx.save();
+    ctx.translate(-whale.size * 0.95, -4);
+    ctx.rotate(tailSwing);
+    ctx.fillStyle = "#2b5f8a";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-whale.size * 0.35, -whale.size * 0.25, -whale.size * 0.7, -whale.size * 0.1);
+    ctx.quadraticCurveTo(-whale.size * 0.45, 0, -whale.size * 0.7, whale.size * 0.1);
+    ctx.quadraticCurveTo(-whale.size * 0.35, whale.size * 0.25, 0, 0);
+    ctx.fill();
+    ctx.restore();
+
+    // 背鳍
+    ctx.fillStyle = "#1f4a6e";
+    ctx.beginPath();
+    ctx.moveTo(-whale.size * 0.2, -whale.size * 0.38);
+    ctx.lineTo(0, -whale.size * 0.65);
+    ctx.lineTo(whale.size * 0.15, -whale.size * 0.38);
+    ctx.closePath();
+    ctx.fill();
+
+    // 眼睛
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(whale.size * 0.5, -whale.size * 0.18, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1a1a2a";
+    ctx.beginPath();
+    ctx.arc(whale.size * 0.54, -whale.size * 0.18, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 喷水柱（偶尔）
+    if (whale.speed > 0.5 && Math.random() < 0.015) {
+      ctx.strokeStyle = "rgba(200, 230, 245, 0.6)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(whale.size * 0.55, -whale.size * 0.5);
+      ctx.quadraticCurveTo(whale.size * 0.5, -whale.size * 1.2, whale.size * 0.6, -whale.size * 1.6);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // === 主循环 ===
+  function loop() {
+    propagate();
+    render();
+    drawWhale();
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // 偶尔加点环境扰动，让水面不那么死
+  setInterval(() => {
+    const x = Math.random() * W, y = Math.random() * H;
+    disturb(x, y, 6, 10);
+  }, 1500);
+})();
+</script>
+</body>
+</html>

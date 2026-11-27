@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苏格拉底追问式复习助手</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --bg-secondary: #16162a;
+    --bg-tertiary: #1e1e36;
+    --border: #2a2a4a;
+    --text: #e4e4f0;
+    --text-muted: #8b8ba0;
+    --accent: #6c5ce7;
+    --accent-hover: #7f72ea;
+    --accent-light: #a29bfe;
+    --success: #00b894;
+    --warn: #fdcb6e;
+    --danger: #e17055;
+    --user-bubble: #2d2d5a;
+    --ai-bubble: #1e1e36;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Layout */
+  .app {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-header h1 {
+    font-size: 16px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sidebar-header p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .status-bar {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+  }
+  .status-dot.offline { background: var(--danger); animation: none; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-group textarea, .form-group input {
+    width: 100%;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+  .form-group textarea:focus, .form-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .form-group textarea { min-height: 80px; }
+
+  .nodes-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .nodes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .node-tag {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--accent-light);
+  }
+  .node-tag.empty { color: var(--text-muted); font-style: italic; border-style: dashed; }
+
+  .btn {
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* Chat area */
+  .chat {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  .chat-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chat-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .round-badge {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .messages::-webkit-scrollbar { width: 6px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .msg {
+    max-width: 80%;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg.user {
+    align-self: flex-end;
+  }
+  .msg.ai {
+    align-self: flex-start;
+  }
+  .msg-bubble {
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .msg.user .msg-bubble {
+    background: var(--user-bubble);
+    border-bottom-right-radius: 4px;
+  }
+  .msg.ai .msg-bubble {
+    background: var(--ai-bubble);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+  .msg.ai .msg-meta { padding-left: 4px; }
+  .msg.user .msg-meta { padding-right: 4px; text-align: right; }
+
+  /* Loading indicator */
+  .typing {
+    display: flex;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .typing span {
+    width: 6px; height: 6px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    animation: typing 1.4s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* Quality badge */
+  .quality-badge {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 18px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .q-A { background: var(--success); color: white; }
+  .q-B { background: var(--accent); color: white; }
+  .q-C { background: var(--warn); color: #1a1a2e; }
+  .q-D { background: var(--danger); color: white; }
+
+  /* Input area */
+  .input-area {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-secondary);
+  }
+  .input-wrapper {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .input-wrapper textarea {
+    flex: 1;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+    transition: border-color 0.2s;
+  }
+  .input-wrapper textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .input-wrapper textarea:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .send-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    width: 48px; height: 48px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .send-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: scale(1.05);
+  }
+  .send-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .send-btn svg { width: 20px; height: 20px; }
+
+  /* Summary card */
+  .summary-card {
+    background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 16px;
+  }
+  .summary-card h3 {
+    font-size: 13px;
+    color: var(--accent-light);
+    margin-bottom: 12px;
+  }
+  .summary-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  /* Welcome screen */
+  .welcome {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--text-muted);
+  }
+  .welcome h2 {
+    color: var(--text);
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .welcome p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .welcome-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  /* Hidden */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>苏格拉底追问助手</h1>
+      <p>不是直接给答案 · 追问你的盲区</p>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">连接中...</span>
+    </div>
+
+    <div class="sidebar-body">
+      <!-- 题目录入 -->
+      <div id="setupForm">
+        <div class="form-group">
+          <label>📝 题目内容</label>
+          <textarea id="questionInput" placeholder="粘贴题目文字，或 Ctrl+V 直接贴截图...（必填）" onpaste="handlePaste(event)"></textarea>
+          <div style="margin-top:8px;">
+            <label class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; width:auto; padding:8px 14px;">
+              📷 上传题目图片
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadImage(event)" id="imageInput">
+            </label>
+            <span id="ocrStatus" style="font-size:11px; color:var(--text-muted); margin-left:8px;"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>💡 你的解法 / 答案</label>
+          <textarea id="answerInput" placeholder="写下你的解题思路或答案（可选，不填的话 AI 会先问你第一步）"></textarea>
+        </div>
+        <button class="btn btn-primary" id="startBtn" onclick="startSession()">🚀 开始追问</button>
+      </div>
+
+      <!-- 会话信息 -->
+      <div id="sessionInfo" class="hidden">
+        <div class="form-group">
+          <label>📝 当前题目</label>
+          <div id="currentQuestion" style="font-size:12px; color:var(--text-muted); padding:10px; background:var(--bg-tertiary); border-radius:8px; max-height:80px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="nodes-section">
+          <label>🔍 初步识别的知识节点</label>
+          <div class="nodes-list" id="nodesList">
+            <span class="node-tag empty">分析中...</span>
+          </div>
+        </div>
+
+        <button class="btn btn-secondary" onclick="endSession()">📊 结束并生成总结</button>
+        <button class="btn btn-secondary" onclick="resetSession()">🔄 开始新题目</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Chat -->
+  <main class="chat">
+    <div class="chat-header">
+      <h2 id="chatTitle">开始你的第一次追问</h2>
+      <span class="round-badge" id="roundBadge">还没开始</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">🎯</div>
+        <h2>准备好了吗？</h2>
+        <p>在左侧输入你的题目，AI 不会直接告诉你答案——<br>它会一步步追问，帮你自己发现哪里没搞懂。</p>
+      </div>
+    </div>
+
+    <div class="input-area" id="inputArea" style="display:none;">
+      <div class="input-wrapper">
+        <textarea id="userInput" placeholder="回答 AI 的追问..." rows="1" onkeydown="handleKeydown(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendResponse()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = window.location.origin;
+
+let sessionId = null;
+let roundCount = 0;
+let sessionEnded = false;
+
+// ========== 初始化 ==========
+async function checkHealth() {
+  try {
+    const res = await fetch(`${API}/api/health`);
+    const data = await res.json();
+    const dot = document.getElementById("statusDot");
+    const text = document.getElementById("statusText");
+    if (data.ollama) {
+      dot.classList.remove("offline");
+      text.textContent = "✅ Ollama 已连接";
+    } else {
+      dot.classList.add("offline");
+      text.textContent = "⚠️ Ollama 未连接";
+    }
+  } catch {
+    document.getElementById("statusDot").classList.add("offline");
+    document.getElementById("statusText").textContent = "❌ 后端未启动";
+  }
+}
+checkHealth();
+setInterval(checkHealth, 15000);
+
+// ========== 图片上传 → OCR ==========
+async function uploadImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const status = document.getElementById("ocrStatus");
+  const input = document.getElementById("questionInput");
+
+  if (file.size > 10 * 1024 * 1024) {
+    status.textContent = "❌ 图片超过 10MB";
+    status.style.color = "var(--danger)";
+    return;
+  }
+
+  status.textContent = "⏳ 识别中（首次加载 vision 模型约需 10-30s）...";
+  status.style.color = "var(--warn)";
+  input.disabled = true;
+
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch(`${API}/api/ocr`, { method: "POST", body: fd });
+    if (!res.ok) throw new Error((await res.json()).detail || "识别失败");
+    const data = await res.json();
+    input.value = data.text;
+    status.textContent = "✅ 识别成功，可编辑后开始追问";
+    status.style.color = "var(--success)";
+  } catch (e) {
+    status.textContent = "❌ " + e.message;
+    status.style.color = "var(--danger)";
+  } finally {
+    input.disabled = false;
+    event.target.value = "";  // 重置，允许重复上传同一张
+  }
+}
+
+// ========== 粘贴图片（Ctrl+V 截图）==========
+async function handlePaste(event) {
+  const items = (event.clipboardData || window.clipboardData).items;
+  if (!items || items.length === 0) return;
+
+  // 找图片类型
+  let imageItem = null;
+  for (const item of items) {
+    if (item.type.startsWith("image/")) {
+      imageItem = item;
+      break;
+    }
+  }
+  if (!imageItem) return;  // 没粘贴图片，不拦截文本粘贴
+
+  event.preventDefault();
+  const file = imageItem.getAsFile();
+  const status = document.getElementById("ocrStatus");
+  const input = document.getElementById("questionInput");
+
+  status.textContent = "⏳ 正在识别你粘贴的图片...";
+  status.style.color = "var(--warn)";
+  input.disabled = true;
+
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch(`${API}/api/ocr`, { method: "POST", body: fd });
+    if (!res.ok) throw new Error((await res.json()).detail || "识别失败");
+    const data = await res.json();
+    input.value = data.text;
+    status.textContent = "✅ 粘贴图片识别成功，可编辑后开始追问";
+    status.style.color = "var(--success)";
+  } catch (e) {
+    status.textContent = "❌ " + e.message;
+    status.style.color = "var(--danger)";
+  } finally {
+    input.disabled = false;
+    input.focus();
+  }
+}
+
+// ========== 开始会话 ==========
+async function startSession() {
+  const question = document.getElementById("questionInput").value.trim();
+  const answer = document.getElementById("answerInput").value.trim();
+
+  if (!question) {
+    alert("请输入题目内容");
+    return;
+  }
+
+  const btn = document.getElementById("startBtn");
+  btn.disabled = true;
+  btn.textContent = "分析中...";
+
+  try {
+    const res = await fetch(`${API}/api/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, answer }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || "启动失败");
+    const data = await res.json();
+
+    sessionId = data.session_id;
+    roundCount = 0;
+    sessionEnded = false;
+
+    // 更新 UI
+    document.getElementById("setupForm").classList.add("hidden");
+    document.getElementById("sessionInfo").classList.remove("hidden");
+    document.getElementById("inputArea").style.display = "block";
+    document.getElementById("currentQuestion").textContent = question;
+    document.getElementById("chatTitle").textContent = "追问进行中";
+    document.getElementById("roundBadge").textContent = "第 1 轮";
+    document.getElementById("welcomeScreen")?.remove();
+
+    // 展示识别到的节点
+    const nodesEl = document.getElementById("nodesList");
+    nodesEl.innerHTML = "";
+    if (data.extracted_nodes.length === 0) {
+      nodesEl.innerHTML = '<span class="node-tag empty">追问中发现...</span>';
+    } else {
+      data.extracted_nodes.forEach(n => {
+        nodesEl.innerHTML += `<span class="node-tag">${escapeHtml(n)}</span>`;
+      });
+    }
+
+    // 展示第一条 AI 追问
+    addAIMessage(data.first_probe);
+
+  } catch (e) {
+    alert("启动失败: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🚀 开始追问";
+  }
+}
+
+// ========== 发送回答 ==========
+async function sendResponse() {
+  if (sessionEnded) return;
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const sendBtn = document.getElementById("sendBtn");
+  input.disabled = true;
+  sendBtn.disabled = true;
+
+  // 显示用户消息
+  addUserMessage(text);
+  input.value = "";
+  autoResize(input);
+
+  // 显示 AI 正在思考
+  const loadingEl = addAIMessage(null, true);
+
+  try {
+    const res = await fetch(`${API}/api/probe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, user_response: text }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || "请求失败");
+    const data = await res.json();
+
+    roundCount++;
+    document.getElementById("roundBadge").textContent = `第 ${roundCount} 轮${data.should_end ? " · 会话结束" : ""}`;
+
+    // 替换 loading 为实际 AI 回复
+    loadingEl.querySelector(".msg-bubble").innerHTML = escapeHtml(data.ai_probe || data.reason || "（会话结束）");
+    loadingEl.querySelector(".typing")?.remove();
+
+    // 更新 meta：追问层级 + 回答质量
+    const levelText = data.probe_level && data.probe_level !== "—" ? `层级: ${data.probe_level}` : "";
+    const qualityBadge = `<span class="quality-badge q-${data.quality}">${data.quality}</span>`;
+    loadingEl.querySelector(".msg-meta").innerHTML = `AI 追问 ${levelText}${levelText && data.quality ? " · " : ""}${qualityBadge}你的回答`;
+
+    if (data.should_end) {
+      sessionEnded = true;
+      input.disabled = true;
+      sendBtn.disabled = true;
+      if (data.reason) {
+        addAIMessage("📋 " + data.reason);
+      }
+      // 自动生成总结
+      setTimeout(endSession, 1000);
+    }
+  } catch (e) {
+    loadingEl.querySelector(".msg-bubble").textContent = "❌ 请求失败: " + e.message;
+    loadingEl.querySelector(".typing")?.remove();
+  } finally {
+    input.disabled = sessionEnded;
+    sendBtn.disabled = sessionEnded;
+    if (!sessionEnded) input.focus();
+  }
+}
+
+// ========== 结束会话 ==========
+async function endSession() {
+  if (!sessionId) return;
+
+  try {
+    const res = await fetch(`${API}/api/session/${sessionId}`);
+    if (!res.ok) throw new Error((await res.json()).detail || "失败");
+    const data = await res.json();
+
+    sessionEnded = true;
+    document.getElementById("inputArea").style.display = "none";
+
+    // 显示总结卡片
+    const messagesEl = document.getElementById("messages");
+    const div = document.createElement("div");
+    div.style.maxWidth = "100%";
+    div.innerHTML = `
+      <div class="summary-card">
+        <h3>📊 本次会话总结</h3>
+        <p>${escapeHtml(data.summary)}</p>
+        <div style="margin-top:16px; font-size:12px; color:var(--text-muted);">
+          共 ${data.rounds_count} 轮追问 · 识别 ${data.exposed_nodes.length} 个知识节点
+        </div>
+        <div class="nodes-list" style="margin-top:8px;">
+          ${data.exposed_nodes.map(n => `<span class="node-tag">${escapeHtml(n)}</span>`).join("")}
+        </div>
+      </div>
+    `;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    // 更新侧边栏
+    document.getElementById("chatTitle").textContent = "会话结束";
+
+  } catch (e) {
+    alert("生成总结失败: " + e.message);
+  }
+}
+
+// ========== 重置 ==========
+function resetSession() {
+  sessionId = null;
+  roundCount = 0;
+  sessionEnded = false;
+  document.getElementById("setupForm").classList.remove("hidden");
+  document.getElementById("sessionInfo").classList.add("hidden");
+  document.getElementById("inputArea").style.display = "none";
+  document.getElementById("messages").innerHTML = `
+    <div class="welcome">
+      <div class="welcome-icon">🎯</div>
+      <h2>准备好了吗？</h2>
+      <p>在左侧输入你的题目，AI 不会直接告诉你答案——<br>它会一步步追问，帮你自己发现哪里没搞懂。</p>
+    </div>
+  `;
+  document.getElementById("questionInput").value = "";
+  document.getElementById("answerInput").value = "";
+  document.getElementById("chatTitle").textContent = "开始你的第一次追问";
+  document.getElementById("roundBadge").textContent = "还没开始";
+}
+
+// ========== 消息渲染 ==========
+function addUserMessage(text) {
+  const el = document.createElement("div");
+  el.className = "msg user";
+  el.innerHTML = `
+    <div class="msg-bubble">${escapeHtml(text)}</div>
+    <div class="msg-meta">你</div>
+  `;
+  document.getElementById("messages").appendChild(el);
+  scrollBottom();
+}
+
+function addAIMessage(text, loading = false) {
+  const el = document.createElement("div");
+  el.className = "msg ai";
+  el.innerHTML = `
+    <div class="msg-bubble">
+      ${loading ? '<div class="typing"><span></span><span></span><span></span></div>' : escapeHtml(text)}
+    </div>
+    <div class="msg-meta">AI 追问中...</div>
+  `;
+  document.getElementById("messages").appendChild(el);
+  scrollBottom();
+  return el;
+}
+
+function scrollBottom() {
+  const el = document.getElementById("messages");
+  setTimeout(() => el.scrollTop = el.scrollHeight, 50);
+}
+
+// ========== 输入辅助 ==========
+function handleKeydown(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendResponse();
+  }
+}
+function autoResize(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 120) + "px";
+}
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str || "";
+  return div.innerHTML;
+}
+</script>
+
+</body>
+</html>

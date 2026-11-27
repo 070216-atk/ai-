@@ -1,0 +1,14 @@
+# 苏格拉底追问式复习助手 —— 依赖清单
+# 安装：.\venv\Scripts\pip.exe install -r requirements.txt
+
+# ---- Web 框架 ----
+fastapi>=0.115
+uvicorn[standard]>=0.30
+
+# ---- LangChain 生态 ----
+langchain>=0.3
+langchain-ollama>=0.2
+langgraph>=0.2
+
+# ---- 数据验证 ----
+pydantic>=2.7

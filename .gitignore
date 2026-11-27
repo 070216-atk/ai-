@@ -1,0 +1,30 @@
+# 环境变量（密码！）
+.env
+
+# 数据库
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+chroma/
+
+# 虚拟环境
+venv/
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+.vscode/
+
+# 日志
+*.log
+backend/vision_pull.log
+
+# Vue 前端
+frontend-vue/node_modules/
+frontend-vue/dist/
+
+# 系统文件
+.DS_Store
+Thumbs.db

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD · 苏格拉底追问式专业课复习助手</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #4f46e5;
+    --accent-light: #eef2ff;
+    --success: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px 120px;
+  }
+  /* Cover */
+  .cover {
+    text-align: center;
+    padding: 64px 24px 48px;
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cover .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+  .cover h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin: 0 0 16px;
+    letter-spacing: -0.5px;
+  }
+  .cover .subtitle {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .cover .meta {
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 48px;
+  }
+  .toc h2 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+  .toc ol {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .toc li {
+    margin: 6px 0;
+    font-size: 14px;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .toc a:hover { color: var(--accent); }
+  /* Sections */
+  section {
+    margin-bottom: 64px;
+  }
+  h2.section-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+    display: inline-block;
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 32px 0 12px;
+  }
+  h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 20px 0 10px;
+    color: var(--accent);
+  }
+  p { margin: 8px 0; }
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin: 16px 0;
+  }
+  .card.highlight {
+    border-left: 4px solid var(--accent);
+  }
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: #f9fafb;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  /* Badges */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge.p0 { background: #fef2f2; color: var(--danger); }
+  .badge.p1 { background: #fffbeb; color: var(--warn); }
+  .badge.p2 { background: #f0fdf4; color: var(--success); }
+  .badge.info { background: var(--accent-light); color: var(--accent); }
+  /* Flow */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .flow-step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .flow-arrow {
+    color: var(--muted);
+    font-size: 18px;
+  }
+  /* Callouts */
+  .callout {
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .callout.assumption {
+    background: #fefce8;
+    border-left: 4px solid var(--warn);
+  }
+  .callout.tbd {
+    background: #fef2f2;
+    border-left: 4px solid var(--danger);
+  }
+  .callout.assumption::before { content: "【假设】 "; font-weight: 700; color: var(--warn); }
+  .callout.tbd::before { content: "【待决】 "; font-weight: 700; color: var(--danger); }
+  /* Dialog example */
+  .dialog {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 16px 0;
+    font-family: "SF Mono", "Consolas", monospace;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .dialog .user { color: var(--text); }
+  .dialog .user::before { content: "👤 用户："; color: var(--muted); }
+  .dialog .ai { color: var(--accent); }
+  .dialog .ai::before { content: "🤖 AI："; color: var(--accent); font-weight: 600; }
+  .dialog .note { color: var(--muted); font-style: italic; font-family: inherit; margin-top: 12px; font-size: 12px; }
+  /* Grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .container { padding: 24px 16px; }
+    .cover h1 { font-size: 28px; }
+  }
+  /* Object model */
+  .obj-node {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin: 8px 0;
+  }
+  .obj-node .obj-name {
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .obj-node .obj-desc {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .obj-node .obj-fields {
+    margin-top: 10px;
+    font-size: 12px;
+    font-family: monospace;
+    color: var(--text);
+  }
+  .obj-node .obj-fields span {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin: 2px 4px 2px 0;
+  }
+  /* State */
+  .state-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  .state-chip {
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f3f4f6;
+  }
+  .state-arrow { color: var(--muted); }
+  /* Checklist */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 6px 0; padding-left: 24px; position: relative; }
+  .checklist li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--success);
+    font-weight: 700;
+  }
+  .checklist li.exclude::before {
+    content: "✗";
+    color: var(--danger);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Cover -->
+<div class="cover">
+  <div class="tag">PRODUCT REQUIREMENTS · v1.0</div>
+  <h1>苏格拉底追问式专业课复习助手</h1>
+  <p class="subtitle">不是直接给答案——AI 基于认知心理学，针对你的答题路径追问盲区，帮你真正理解而非死记硬背。</p>
+  <div class="meta">
+    文档版本：v1.0 · 最后更新：2026-11-20 · 状态：可评审
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#background">背景与目标</a></li>
+    <li><a href="#contract">产品契约</a></li>
+    <li><a href="#scope">范围界定（P0 / P1 / 排除）</a></li>
+    <li><a href="#model">角色与核心对象模型</a></li>
+    <li><a href="#func">功能需求</a>
+      <ol type="a">
+        <li><a href="#f1">题目录入与答题路径分析</a></li>
+        <li><a href="#f2">苏格拉底式追问引擎</a></li>
+        <li><a href="#f3">个人知识漏洞图谱</a></li>
+        <li><a href="#f4">追问会话管理与历史回放</a></li>
+        <li><a href="#f5">知识库与课程管理</a></li>
+      </ol>
+    </li>
+    <li><a href="#shared">共享规则与异常处理</a></li>
+    <li><a href="#open">待决问题</a></li>
+  </ol>
+</div>
+
+<!-- 1. Background -->
+<section id="background">
+  <h2 class="section-title">1. 背景与目标</h2>
+  <p class="section-desc">从观察到的问题推导出产品决策与可观察的预期结果。</p>
+
+  <h3>1.1 问题观察</h3>
+  <div class="card">
+    <p>多数大学生在专业课复习中存在两个结构性痛点：</p>
+    <ol>
+      <li><strong>"背答案"≠"会解题"</strong>：刷题时直接翻答案，看似懂了，但换个题型就不会——本质是没有理解概念的前提条件和适用边界。</li>
+      <li><strong>"刷题"≠"查漏"</strong>：错题本收集了题目，但很少有人真正追问"我为什么错"——是概念混淆？步骤遗漏？还是某个前置知识点缺失？</li>
+    </ol>
+    <p>市面上的搜题工具（小猿、作业帮等）提供的是"快速给答案"的捷径，反而加剧了第一个问题。AI 答疑产品（如各类 AI 助教）倾向于直接讲解解法，仍然跳过了让学习者 <em>自己暴露思维盲区</em> 的关键环节。</p>
+  </div>
+
+  <h3>1.2 产品决策</h3>
+  <div class="card highlight">
+    <p>采用 <strong>苏格拉底式追问</strong> 作为核心交互范式：AI 不直接给出正确答案或完整解法，而是针对用户的答题路径（包括正确答案背后可能的"瞎蒙"）发起 <strong>分层追问</strong>，引导用户自己发现盲区。</p>
+    <p>同时，系统持续追踪追问中暴露的知识节点，自动构建并更新用户的 <strong>个人知识漏洞图谱</strong>，让"该补什么"从模糊的感觉变成可视化的证据。</p>
+  </div>
+
+  <h3>1.3 预期结果（可观察）</h3>
+  <ul class="checklist">
+    <li>用户在一次追问会话结束后，能够清晰表述自己 <em>哪个知识点的前提/边界没搞清楚</em>，而不仅仅是"这道题选 C"。</li>
+    <li>用户的知识漏洞图谱随每次复习自动更新，而非需要手动标记。</li>
+    <li>同一知识点在不同题目中反复暴露时，图谱能显示 <em>错误模式</em>（如"总忘洛必达法则的前提"），而非孤立的错题。</li>
+  </ul>
+</section>
+
+<!-- 2. Product Contract -->
+<section id="contract">
+  <h2 class="section-title">2. 产品契约</h2>
+  <p class="section-desc">明确产品为谁解决什么问题、何时启动、何时算完成。</p>
+
+  <table>
+    <tr><th style="width:18%">维度</th><th>定义</th></tr>
+    <tr>
+      <td><strong>主要用户</strong></td>
+      <td>需要备考专业课的在校大学生（理工科为主，兼顾经管类），有一定主动复习意愿但缺乏高效的查漏方法</td>
+    </tr>
+    <tr>
+      <td><strong>核心任务</strong></td>
+      <td>通过 AI 引导的追问，主动发现自己在某道题的解题路径中 <em>哪些认知环节存在盲区</em>，并理解盲区的根源</td>
+    </tr>
+    <tr>
+      <td><strong>触发条件</strong></td>
+      <td>用户输入一道题目（文字/图片）<strong>或</strong>提交自己对某道题的答案/解法</td>
+    </tr>
+    <tr>
+      <td><strong>完成条件</strong></td>
+      <td>追问会话达到结束条件（见 §5.1），用户获得本次会话的盲区总结，知识漏洞图谱已同步更新</td>
+    </tr>
+    <tr>
+      <td><strong>核心对象</strong></td>
+      <td>题目（Question）、答题路径（SolutionPath）、追问轮次（ProbeRound）、知识节点（KnowledgeNode）、漏洞图谱（GapGraph）</td>
+    </tr>
+    <tr>
+      <td><strong>信任基础</strong></td>
+      <td>用户提供的答题过程越详细，追问越精准；AI 永不在用户未请求时给出完整答案</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 3. Scope -->
+<section id="scope">
+  <h2 class="section-title">3. 范围界定</h2>
+  <p class="section-desc">P0 是进入→完成→恢复的最小完整旅程；P1 是重要但非核心的支持；排除项用于消除歧义。</p>
+
+  <h3>3.1 P0 — 最小完整旅程 <span class="badge p0">P0</span></h3>
+  <div class="card">
+    <p><strong>入口：</strong>用户输入题目 + 自己的答案/解法</p>
+    <p><strong>核心动作链：</strong></p>
+    <ol>
+      <li>系统分析答题路径，识别可能的盲区节点</li>
+      <li>AI 发起第一层追问（"你刚才用了 X，前提条件是什么？"）</li>
+      <li>用户作答 → AI 判断回答质量 → 决定继续追问 / 切换角度 / 收敛总结</li>
+      <li>会话结束后生成本次盲区总结并写入知识漏洞图谱</li>
+    </ol>
+    <p><strong>完成证据：</strong>用户看到本次会话的追问链 + 暴露的知识节点列表 + 图谱自动更新提示</p>
+    <p><strong>失败恢复：</strong>追问中途 AI 异常时，已暴露的知识节点不丢失；网络恢复后可继续当前会话或重新开始</p>
+  </div>
+
+  <h3>3.2 P1 — 重要支持 <span class="badge p1">P1</span></h3>
+  <ul class="checklist">
+    <li>知识漏洞图谱可视化浏览（按课程/章节/严重程度）</li>
+    <li>历史追问会话回放</li>
+    <li>课程/章节标签管理，用户自行组织知识库</li>
+    <li>每日/每周复习提醒（基于图谱中高危节点）</li>
+    <li>题目 OCR 图片录入</li>
+  </ul>
+
+  <h3>3.3 明确排除 <span class="badge p2">不做</span></h3>
+  <ul class="checklist">
+    <li class="exclude">直接给完整正确答案（除非用户显式请求"我真的想不出来了，告诉我答案"且已完成至少 3 轮追问）</li>
+    <li class="exclude">完整课程视频/音频内容</li>
+    <li class="exclude">社交功能（好友排名、讨论区等）</li>
+    <li class="exclude">付费体系、广告、积分商城</li>
+    <li class="exclude">自动解题/自动批改（AI 不替用户做题）</li>
+  </ul>
+</section>
+
+<!-- 4. Object Model -->
+<section id="model">
+  <h2 class="section-title">4. 角色与核心对象模型</h2>
+  <p class="section-desc">定义共享对象的属性和生命周期，作为各功能模块的统一参考。</p>
+
+  <h3>4.1 角色</h3>
+  <table>
+    <tr><th>角色</th><th>权限范围</th></tr>
+    <tr><td><strong>学习者（默认用户）</strong></td><td>录入题目、参与追问、查看自己的漏洞图谱、管理自己的知识库</td></tr>
+    <tr><td><strong>知识管理员</strong> <span class="badge info">P1</span></td><td>导入课程教材、审核/标注知识点标签；MVP 阶段由产品团队兼任</td></tr>
+  </table>
+
+  <h3>4.2 核心对象</h3>
+
+  <div class="obj-node">
+    <div class="obj-name">Question（题目）</div>
+    <div class="obj-desc">用户录入的一道待分析题目</div>
+    <div class="obj-fields">
+      <span>id</span><span>content</span><span>source</span><span>course_tag</span><span>created_at</span><span>user_id</span>
+    </div>
+  </div>
+
+  <div class="obj-node">
+    <div class="obj-name">SolutionPath（答题路径）</div>
+    <div class="obj-desc">用户对该题的作答过程（可能不完整或有错误），是追问的直接输入</div>
+    <div class="obj-fields">
+      <span>question_id</span><span>user_answer</span><span>reasoning_text</span><span>step_list[]</span><span>created_at</span>
+    </div>
+  </div>
+
+  <div class="obj-node">
+    <div class="obj-name">ProbeSession（追问会话）</div>
+    <div class="obj-desc">围绕一道题目展开的完整追问链，是核心交互单元</div>
+    <div class="obj-fields">
+      <span>id</span><span>question_id</span><span>solution_path_id</span><span>rounds[]</span><span>status</span><span>exposed_nodes[]</span><span>summary</span>
+    </div>
+  </div>
+
+  <div class="obj-node">
+    <div class="obj-name">ProbeRound（单轮追问）</div>
+    <div class="obj-desc">一次 AI 追问 + 用户回应的最小闭环</div>
+    <div class="obj-fields">
+      <span>round_index</span><span>ai_question</span><span>question_type</span><span>user_response</span><span>response_quality</span><span>target_node_id</span><span>follow_up_decision</span>
+    </div>
+  </div>
+
+  <div class="obj-node">
+    <div class="obj-name">KnowledgeNode（知识节点）</div>
+    <div class="obj-desc">图谱中的原子概念，如"洛必达法则的前提条件"、"定积分换元法"等</div>
+    <div class="obj-fields">
+      <span>id</span><span>node_name</span><span>description</span><span>course_tag</span><span>prerequisites[]</span><span>exposure_count</span><span>error_count</span><span>last_exposed_at</span><span>confidence_score</span>
+    </div>
+  </div>
+
+  <div class="obj-node">
+    <div class="obj-name">GapGraph（漏洞图谱）</div>
+    <div class="obj-desc">用户个人知识节点的连接网络，反映漏洞的分布和关联</div>
+    <div class="obj-fields">
+      <span>user_id</span><span>nodes[]</span><span>edges[nodeA→nodeB]</span><span>high_risk_nodes[]</span><span>updated_at</span>
+    </div>
+  </div>
+
+  <h3>4.3 关键状态转换</h3>
+
+  <h4>追问会话状态（ProbeSession.status）</h4>
+  <div class="state-row">
+    <span class="state-chip">initiated</span><span class="state-arrow">→</span>
+    <span class="state-chip">probing</span><span class="state-arrow">→</span>
+    <span class="state-chip">converged</span><span class="state-arrow">→</span>
+    <span class="state-chip">summarized</span>
+  </div>
+  <div class="state-row">
+    <span class="state-chip">probing</span><span class="state-arrow">→</span>
+    <span class="state-chip">abandoned</span><span style="color:var(--muted); font-size:12px;">（用户主动退出 或 AI 连续判断"该节点已理解"达收敛条件）</span>
+  </div>
+  <div class="state-row">
+    <span class="state-chip">probing</span><span class="state-arrow">→</span>
+    <span class="state-chip">degraded</span><span style="color:var(--muted); font-size:12px;">（追问 ≥ 3 轮用户仍无法回答，AI 降级给出提示性讲解）</span>
+  </div>
+
+  <h4>知识节点置信度（KnowledgeNode.confidence_score）</h4>
+  <table>
+    <tr><th>分数区间</th><th>含义</th><th>典型场景</th></tr>
+    <tr><td>0 - 0.3</td><td><strong>高危</strong>：盲区明显</td><td>追问中连续答错 2 次以上</td></tr>
+    <tr><td>0.3 - 0.6</td><td><strong>待加强</strong>：知其然不知其所以然</td><td>能套用公式但说不清前提</td></tr>
+    <tr><td>0.6 - 0.85</td><td><strong>基本掌握</strong></td><td>追问中回答正确但思路不够流畅</td></tr>
+    <tr><td>0.85 - 1.0</td><td><strong>已掌握</strong></td><td>追问中回答准确且能主动联系前置概念</td></tr>
+  </table>
+</section>
+
+<!-- 5. Functional Requirements -->
+<section id="func">
+  <h2 class="section-title">5. 功能需求</h2>
+  <p class="section-desc">按模块组织，每个模块覆盖目的、触发、处理规则、结果、状态变化和异常。</p>
+
+  <!-- F1 -->
+  <h3 id="f1">5.1 题目录入与答题路径分析 <span class="badge p0">P0</span></h3>
+
+  <div class="card">
+    <h4>目的</h4>
+    <p>把用户输入的题目和答案转化为结构化的 <strong>答题路径对象</strong>，供追问引擎消费。这是整个追问流程的起点。</p>
+  </div>
+
+  <table>
+    <tr><th style="width:22%">维度</th><th>规则</th></tr>
+    <tr><td><strong>触发</strong></td><td>用户在首页点击"开始追问" → 进入录入界面</td></tr>
+    <tr><td><strong>输入方式</strong></td><td>① 粘贴题目文本（必填）；② 粘贴自己的答案和解法（推荐填，可空）；③ 标注课程/章节标签（可选）<br><span class="badge info">P1</span> ④ 上传题目图片（OCR 识别）</td></tr>
+    <tr><td><strong>处理规则</strong></td><td>
+      <ol>
+        <li>答案为空时，系统不追问解法对错，改为追问"如果让你解这道题，你第一步会做什么"</li>
+        <li>答案有文本时，LLM 对答题路径进行 <strong>初步分析</strong>：
+          <ul>
+            <li>提取解题步骤的关键概念（如"用了洛必达法则"）</li>
+            <li>标记可能的风险点（如"未验证适用前提"、"积分上下限变换可疑"）</li>
+            <li>识别题目所属知识域</li>
+          </ul>
+        </li>
+        <li>分析结果 <strong>对用户不可见</strong>（避免先入为主影响用户自己的思考），仅作为追问引擎的内部输入</li>
+      </ol>
+    </td></tr>
+    <tr><td><strong>结果 & 状态</strong></td><td>创建 Question + SolutionPath 对象；系统自动进入追问会话（status = initiated → probing）；用户界面展示第一条追问</td></tr>
+    <tr><td><strong>异常</strong></td><td>
+      <ul>
+        <li>题目为空 → 阻止提交并提示"请至少输入题目内容"</li>
+        <li>LLM 分析失败 → 降级为"通用追问模式"（不依赖路径分析结果），告知用户"分析遇到点小问题，我来通用追问你"</li>
+        <li>网络中断 → 已录入的内容保留在本地，恢复后可继续</li>
+      </ul>
+    </td></tr>
+  </table>
+
+  <div class="callout assumption">
+    假设 LLM 能以 ≥ 80% 的准确率从自由文本答题路径中提取关键概念和步骤；若后续验证达不到该水平，需引入半结构化步骤输入（让用户按步骤填写）作为 P0.5 补充。
+  </div>
+
+  <!-- F2 -->
+  <h3 id="f2">5.2 苏格拉底式追问引擎 <span class="badge p0">P0</span></h3>
+
+  <div class="card">
+    <h4>目的</h4>
+    <p>这是整个产品的核心。引擎基于用户的答题路径和上一轮回答的质量，动态生成下一条追问，引导用户层层深入暴露认知盲区。</p>
+    <p>追问 <strong>不是</strong> 随机的"为什么"，而是有认知心理学依据的分层策略。</p>
+  </div>
+
+  <h4>追问层级（由浅入深）</h4>
+  <table>
+    <tr><th>层级</th><th>追问类型</th><th>示例</th><th>目标</th></tr>
+    <tr>
+      <td><strong>L1 · 回忆</strong></td>
+      <td>"你刚才用了 [概念X]，它的前提条件是什么？"</td>
+      <td>"你用了洛必达法则，前提条件是啥？"</td>
+      <td>确认用户是否真正理解公式适用边界</td>
+    </tr>
+    <tr>
+      <td><strong>L2 · 辨析</strong></td>
+      <td>"为什么这里可以用 [概念X] 而不是 [概念Y]？"</td>
+      <td>"为什么这道题用分部积分而不是换元？"</td>
+      <td>检验概念之间的区分度</td>
+    </tr>
+    <tr>
+      <td><strong>L3 · 溯源</strong></td>
+      <td>"[概念X] 最早是为解决什么问题被发明的？"</td>
+      <td>"定积分的定义，从几何意义上是什么？"</td>
+      <td>触及概念的本质</td>
+    </tr>
+    <tr>
+      <td><strong>L4 · 迁移</strong></td>
+      <td>"如果把题目中的 [条件] 改成 [变体]，你会怎么调整？"</td>
+      <td>"如果这道题把 x→0 改成 x→∞，洛必达还能用吗？"</td>
+      <td>检验是否真的掌握而非套题型</td>
+    </tr>
+  </table>
+
+  <h4>追问决策流程</h4>
+  <div class="flow">
+    <span class="flow-step">上一轮用户回答</span><span class="flow-arrow">→</span>
+    <span class="flow-step">评估回答质量</span><span class="flow-arrow">→</span>
+    <span class="flow-step">选择下一层级 & 目标节点</span><span class="flow-arrow">→</span>
+    <span class="flow-step">生成追问文本</span><span class="flow-arrow">→</span>
+    <span class="flow-step">等待用户回应</span>
+  </div>
+
+  <h4>回答质量评估规则</h4>
+  <table>
+    <tr><th>质量等级</th><th>判断标准</th><th>下一步决策</th></tr>
+    <tr><td><strong>A · 准确完整</strong></td><td>回答命中核心概念，能说出前提和边界</td><td>切换目标节点 或 提升追问层级（L1→L2）</td></tr>
+    <tr><td><strong>B · 部分正确</strong></td><td>方向对但遗漏关键条件或细节</td><td>针对遗漏点追问"你提到了 X，那 Y 呢？"</td></tr>
+    <tr><td><strong>C · 答非所问</strong></td><td>回答明显偏离追问方向</td><td>降低追问层级（L2→L1）或换一种表述方式</td></tr>
+    <tr><td><strong>D · 不会/放弃</strong></td><td>"不知道"、"没思路"、沉默超时</td><td>连续 D 达 2 次 → 切换到其他可疑节点；连续 D 达 3 轮 → 降级模式（见下）</td></tr>
+  </table>
+
+  <h4>降级模式（连续 ≥ 3 轮用户无法回答）</h4>
+  <div class="card">
+    <p>当 AI 判断某个盲区节点用户无论如何追问都无法自行理解时：</p>
+    <ol>
+      <li>AI 明确告知用户："这个知识点的盲区比较深，我来给你一个 <strong>引导性提示</strong> 而非直接答案"</li>
+      <li>AI 给出 <strong>不完整的讲解</strong>——只暴露关键线索，不给出结论</li>
+      <li>用户可选择"继续尝试"或"这次先记住，以后再练"</li>
+      <li>被降级的节点在图谱中标记为 <strong>"深盲区"</strong>，置信度维持在 0.1 以下</li>
+    </ol>
+    <p style="color:var(--muted); font-size:13px;">注：降级 ≠ 直接给答案。AI 仍需克制，引导性提示不能包含完整解法。</p>
+  </div>
+
+  <h4>追问结束条件（满足任一）</h4>
+  <table>
+    <tr><th>条件</th><th>状态变化</th></tr>
+    <tr><td>所有可疑节点均已追问且评估为 A（基本掌握）</td><td>probing → converged → summarized</td></tr>
+    <tr><td>追问总轮数达到上限（默认 8 轮，可配置）</td><td>probing → summarized（标记"本轮未完全收敛"）</td></tr>
+    <tr><td>用户主动点击"我觉得我懂了，结束追问"</td><td>probing → summarized</td></tr>
+    <tr><td>连续 3 轮被降级模式覆盖</td><td>probing → summarized（标记"多处深盲区"）</td></tr>
+  </table>
+
+  <h4>追问示例</h4>
+  <div class="dialog">
+    <div class="ai">我们从这道题开始。你刚才用了洛必达法则来求 x→0 时的极限。我想先确认一下——</div>
+    <div class="ai">洛必达法则的适用前提有哪些？能说出两条吗？</div>
+    <div class="user">嗯……分子分母都要趋于 0 吧？</div>
+    <div class="ai">对，这是第一条（0/0 或 ∞/∞ 型未定式）。还有第二条关键前提呢？——和可导性有关。</div>
+    <div class="user">分子分母都要可导？</div>
+    <div class="ai">基本对，但还有一个细节：求导之后的分式，它的极限必须 <em>存在</em>（或是无穷大）。如果求导后极限不存在（但也不是无穷大），洛必达法则就不能用。</div>
+    <div class="ai">那回到这道题——你确认过，求导之后的极限是存在的吗？</div>
+    <div class="note">（后续继续追问：为什么这道题的被积函数在积分区间上满足连续性？→ 积分中值定理的前提又是什么？→ 层层关联到前置知识节点）</div>
+  </div>
+
+  <div class="callout tbd">
+    追问层级上限（L4 是否必须覆盖）、每轮追问的 token 预算、以及降级模式的具体提示模板，需在实现阶段通过 A/B 测试确定最优值。
+  </div>
+
+  <!-- F3 -->
+  <h3 id="f3">5.3 个人知识漏洞图谱 <span class="badge p0">P0（生成）/ P1（可视化）</span></h3>
+
+  <div class="card">
+    <h4>目的</h4>
+    <p>把每次追问会话中暴露的知识节点及其关联关系，聚合成一个用户专属的、持续演化的知识网络图。让"我哪里不会" <em>可视化</em>。</p>
+  </div>
+
+  <h4>图谱构建规则</h4>
+  <table>
+    <tr><th>场景</th><th>图谱更新动作</th></tr>
+    <tr><td>追问会话中 <strong>新暴露</strong> 一个知识节点</td><td>创建新节点，初始置信度 0.2，exposure_count = 1，挂到当前题目所属知识域下</td></tr>
+    <tr><td>追问中节点被评估为 C/D（答非所问/不会）</td><td>节点的 error_count +1，置信度下调 0.05（下限 0）</td></tr>
+    <tr><td>追问中节点被评估为 A（准确完整）</td><td>节点的 confidence_score 上调 0.15（上限 1.0），exposure_count +1</td></tr>
+    <tr><td>两个节点在同一会话中被连续追问</td><td>在它们之间建立一条 <strong>"前置依赖"</strong> 边（后者依赖前者）</td></tr>
+    <tr><td>节点的 error_count ≥ 3 且 confidence_score < 0.3</td><td>标记为 <strong>high_risk</strong>（高频高危漏洞）</td></tr>
+  </table>
+
+  <h4>图谱结构</h4>
+  <div class="obj-node">
+    <div class="obj-desc">图谱 = 节点集合 + 边集合 + 全局聚合指标</div>
+    <div class="obj-fields">
+      <span>nodes: KnowledgeNode[]</span>
+      <span>edges: {from_id → to_id, relation_type, weight}</span>
+      <span>clusters: 按课程/章节自动分组的子图</span>
+      <span>high_risk_nodes: 高危节点列表（按 error_count 排序）</span>
+      <span>confidence_distribution: 全局置信度分布直方图</span>
+    </div>
+  </div>
+
+  <h4>可视化展示 <span class="badge p1">P1</span></h4>
+  <table>
+    <tr><th>视图</th><th>内容</th></tr>
+    <tr><td><strong>全局概览</strong></td><td>节点关系图，高危节点红色高亮，置信度 0.3 以下用红色、0.3-0.6 用橙色、0.6+ 用绿色</td></tr>
+    <tr><td><strong>课程维度</strong></td><td>按课程/章节筛选，聚焦某一领域的漏洞分布</td></tr>
+    <tr><td><strong>漏洞热榜</strong></td><td>TOP 10 高危节点，展示暴露次数、错误率、最后一次暴露时间</td></tr>
+    <tr><td><strong>变化趋势</strong></td><td>过去 30 天 confidence_score 的变化曲线，反映复习是否有效</td></tr>
+  </table>
+
+  <h4>自动关联（示例）</h4>
+  <p>用户在"洛必达法则的前提条件"节点上连续答错 3 次 → 系统发现这个节点与"函数极限存在性判定"、"可导与连续的关系"两个节点之间存在前置依赖 → 自动建议用户："在补洛必达之前，可能需要先确认 <strong>可导与连续的关系</strong> 这块——要我针对它发起一次追问吗？"</p>
+
+  <!-- F4 -->
+  <h3 id="f4">5.4 追问会话管理与历史回放 <span class="badge p0">P0</span></h3>
+
+  <div class="card">
+    <h4>目的</h4>
+    <p>让每个追问会话都可追溯、可回看。用户能随时回到"我上次在这道题上卡在哪了"。</p>
+  </div>
+
+  <table>
+    <tr><th style="width:22%">维度</th><th>规则</th></tr>
+    <tr><td><strong>触发</strong></td><td>追问会话结束（status = summarized 或 abandoned）时自动保存</td></tr>
+    <tr><td><strong>保存内容</strong></td><td>
+      <ul>
+        <li>原始题目 + 用户最初的答题路径</li>
+        <li>完整追问链（每轮 AI 提问、用户回答、评估等级）</li>
+        <li>本次暴露的知识节点列表 + 置信度变化</li>
+        <li>会话总结（AI 自动生成："本次会话发现了 X、Y、Z 三个节点的盲区"）</li>
+      </ul>
+    </td></tr>
+    <tr><td><strong>列表视图</strong></td><td>按时间倒序展示，每条卡片显示：题目摘要、会话时长、暴露节点数、最高风险节点、状态（已收敛/未收敛/多处深盲区）</td></tr>
+    <tr><td><strong>回放</strong></td><td>点击进入详情页，完整还原追问对话时间线，暴露的知识节点在侧边栏同步高亮</td></tr>
+    <tr><td><strong>异常</strong></td><td>
+      <ul>
+        <li>会话进行中 APP 关闭 → 重开后自动恢复到最近一轮，不丢失已暴露的节点</li>
+        <li>用户删除某条会话 → 该会话对图谱的贡献也一并回滚（confidence_score 恢复）</li>
+      </ul>
+    </td></tr>
+  </table>
+
+  <!-- F5 -->
+  <h3 id="f5">5.5 知识库与课程管理 <span class="badge p1">P1</span></h3>
+
+  <div class="card">
+    <h4>目的</h4>
+    <p>让用户能组织自己的题目和知识域标签，为图谱提供更好的分类维度。</p>
+  </div>
+
+  <table>
+    <tr><th style="width:22%">维度</th><th>规则</th></tr>
+    <tr><td><strong>课程标签</strong></td><td>用户可自定义课程（如"高等数学下"、"线性代数"），每个题目归入一个课程</td></tr>
+    <tr><td><strong>章节标签</strong></td><td>在课程下可进一步划分章节（如"第 6 章 定积分应用"），用于更细粒度的图谱筛选</td></tr>
+    <tr><td><strong>导入</strong></td><td><span class="badge info">P1</span> 支持批量粘贴题目文本；<span class="badge info">P2</span> 支持从 PDF/Word 教材中提取章节结构</td></tr>
+    <tr><td><strong>预设知识节点库</strong></td><td><span class="badge info">P1</span> 系统内置常见理工科课程的知识节点模板（如高数常见 300+ 节点），追问引擎在识别时可匹配库中节点而非每次从零创建</td></tr>
+  </table>
+
+  <div class="callout assumption">
+    内置知识节点库的覆盖范围和准确度决定了追问引擎对"洛必达法则前提"这类节点的识别速度和一致性。若后续自建库质量不达标，可考虑接入外部知识图谱 API [TBD]。
+  </div>
+</section>
+
+<!-- 6. Shared Rules -->
+<section id="shared">
+  <h2 class="section-title">6. 共享规则与异常处理</h2>
+  <p class="section-desc">跨模块共用的规则集中定义，避免多处重复。</p>
+
+  <h3>6.1 追问安全边界</h3>
+  <table>
+    <tr><th>规则</th><th>实现</th></tr>
+    <tr><td><strong>永不在未经请求时给出完整答案</strong></td><td>LLM prompt 中硬编码约束；降级模式也只给出引导性提示</td></tr>
+    <tr><td><strong>"告诉我答案"路径</strong></td><td>用户主动请求答案且已完成 ≥ 3 轮追问 → 系统给出答案 + 简短讲解 + 标记该节点为"已看答案未理解"</td></tr>
+    <tr><td><strong>避免追问闭环</strong></td><td>同一节点在同一会话中被追问超过 4 轮且用户仍未达 A 级 → 强制切换到降级模式或收敛总结</td></tr>
+    <tr><td><strong>时间预算</strong></td><td>单轮追问响应超时 30 秒 → 提示"网络似乎有点慢，重试中"；连续 3 次超时 → 进入离线降级（见 §6.3）</td></tr>
+  </table>
+
+  <h3>6.2 知识图谱的一致性</h3>
+  <table>
+    <tr><th>规则</th><th>实现</th></tr>
+    <tr><td><strong>节点去重</strong></td><td>追问引擎识别到的节点名与库中已有节点相似度 ≥ 0.9 时合并，保留原节点 ID</td></tr>
+    <tr><td><strong>置信度单调性</strong></td><td>同一个 user 在同一个 session 中，同一节点的 confidence_score 只升不降（评估为 C/D 时只在跨 session 生效）</td></tr>
+    <tr><td><strong>删除级联</strong></td><td>删除会话 → 该会话贡献的节点暴露数和置信度变化回滚；若节点 exposure_count 归零则节点也从图谱中移除</td></tr>
+  </table>
+
+  <h3>6.3 网络离线降级</h3>
+  <ul>
+    <li>追问会话进行中断网：本地缓存已暴露的节点和追问链；网络恢复后自动同步到图谱</li>
+    <li>离线新开会话：进入"极简追问模式"——仅依赖内置关键词匹配生成 L1 层级追问，不调用远程 LLM</li>
+    <li>离线模式下生成的追问链标记为 <strong>"离线生成"</strong>，网络恢复后由完整 LLM 重新评估并更新图谱</li>
+  </ul>
+
+  <h3>6.4 用户数据隐私</h3>
+  <table>
+    <tr><th>规则</th><th>实现</th></tr>
+    <tr><td><strong>默认本地存储</strong></td><td>用户的题目、追问记录、图谱数据优先存储在本地设备</td></tr>
+    <tr><td><strong>可选云同步</strong></td><td>用户主动开启云同步后，数据加密上传</td></tr>
+    <tr><td><strong>可导出</strong></td><td>用户可将自己的图谱和追问记录导出为 JSON/Markdown</td></tr>
+    <tr><td><strong>可删除</strong></td><td>用户可一键删除全部个人数据</td></tr>
+  </table>
+</section>
+
+<!-- 7. Open Questions -->
+<section id="open">
+  <h2 class="section-title">7. 待决问题</h2>
+  <p class="section-desc">以下问题对产品方向有实质影响，需在进入开发前或开发早期做出决策。</p>
+
+  <table>
+    <tr><th style="width:6%">ID</th><th>问题</th><th>影响</th><th>建议决策时机</th></tr>
+    <tr>
+      <td>Q1</td>
+      <td><strong>目标 LLM 选型</strong>：通义 / 文心 / 星火 / 自建开源模型？追问引擎对推理能力和延迟都有要求</td>
+      <td>追问质量、成本、响应速度直接影响核心体验</td>
+      <td>开发启动前做 A/B 测试确定</td>
+    </tr>
+    <tr>
+      <td>Q2</td>
+      <td><strong>前端形态</strong>：Web / 小程序 / 桌面 App？考虑到大学生的使用场景</td>
+      <td>离线能力、分享能力、开发成本差异大</td>
+      <td>P0 阶段建议 H5 Web + 微信小程序双端</td>
+    </tr>
+    <tr>
+      <td>Q3</td>
+      <td><strong>内置知识节点库的覆盖范围</strong>：首批只覆盖理工科（高数、线代、概率论）还是也包括经管类？</td>
+      <td>决定 MVP 的目标用户群</td>
+      <td>建议首批聚焦理工科 3 门课，小而精</td>
+    </tr>
+    <tr>
+      <td>Q4</td>
+      <td><strong>"告诉我答案"的门槛</strong>：3 轮追问后即可给答案？还是必须达到更深的等级？</td>
+      <td>门槛太低则用户会直接跳追问，门槛太高则体验差</td>
+      <td>开发早期做用户测试确定</td>
+    </tr>
+    <tr>
+      <td>Q5</td>
+      <td><strong>多语言/多学科扩展</strong>：是否考虑支持英文题目、编程题、物理题等？</td>
+      <td>节点库和追问策略需适配不同学科的推理模式</td>
+      <td>P0 明确排除，作为 P2 评估</td>
+    </tr>
+  </table>
+</section>
+
+<!-- Footer -->
+<div style="text-align:center; padding:40px 0; border-top:1px solid var(--border); color:var(--muted); font-size:13px;">
+  《苏格拉底追问式专业课复习助手》· PRD v1.0 · 2026-11-20
+</div>
+
+</div>
+</body>
+</html>
